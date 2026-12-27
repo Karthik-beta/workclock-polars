@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: 2026 Karthik P
+# SPDX-License-Identifier: MIT
+name: Wheels
+
+# Builds and tests a wheel for each platform workclock has wheels for. It
+# publishes nothing.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/wheels.yml
+      - Cargo.lock
+      - Cargo.toml
+      - pyproject.toml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Each wheel is built on a runner of its own architecture, so all are tested.
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64, manylinux: auto }
+          - { os: ubuntu-24.04-arm, target: aarch64, manylinux: auto }
+          - { os: ubuntu-latest, target: x86_64, manylinux: musllinux_1_2 }
+          - { os: ubuntu-24.04-arm, target: aarch64, manylinux: musllinux_1_2 }
+          - { os: macos-15-intel, target: x86_64 }
+          - { os: macos-latest, target: aarch64 }
+          - { os: windows-latest, target: x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          rust-toolchain: "1.100.0"
+          args: --release --locked --out dist
+      - name: Exactly one abi3 wheel
+        shell: bash
+        run: |
+          ls -l dist | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$(find dist -name '*.whl' | wc -l)" -eq 1
+          test "$(find dist -name '*-cp311-abi3-*.whl' | wc -l)" -eq 1
+      # After the build, so that maturin does not see it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Karthik-beta/workclock
+          ref: 6e628aada9b07eb52e6ed04334460351326bbe07 # v0.5.0
+          path: .workclock
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.11"
+          enable-cache: false
+      - if: matrix.manylinux != 'musllinux_1_2'
+        shell: bash
+        run: |
+          uv sync --locked --no-install-project
+          uv pip install --no-deps dist/*.whl
+          uv run --no-sync pytest
+      - if: matrix.manylinux == 'musllinux_1_2'
+        run: |
+          uv export --locked --no-emit-project --prune mypy --output-file requirements.txt
+          docker run --rm --volume "$PWD:/work:ro" --workdir /work python:3.14-alpine sh -c \
+            'pip install --require-hashes -r requirements.txt && pip install --no-deps dist/*.whl && pytest -p no:cacheprovider'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.manylinux || 'native' }}
+          path: dist/*.whl
+          if-no-files-found: error
