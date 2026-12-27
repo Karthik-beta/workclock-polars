@@ -21,6 +21,9 @@ updates:
     groups:
       cargo:
         update-types: [patch]
+    # A git dependency on a workclock tag, moved by hand with the test checkout.
+    ignore:
+      - dependency-name: workclock-ffi
 
   - package-ecosystem: uv
     directory: /
