@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "polars-workclock"
-description = "Working time between datetimes as a Polars expression"
+description = "Working-time arithmetic on datetimes as Polars expressions"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -29,7 +29,7 @@ rust = false
 
 [tool.mypy]
 strict = true
-files = ["python", "tests"]
+files = ["benchmarks", "python", "tests"]
 mypy_path = "python:.workclock/tests/python"
 
 [tool.pytest.ini_options]

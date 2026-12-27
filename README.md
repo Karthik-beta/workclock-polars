@@ -1,7 +1,7 @@
 # polars-workclock
 
-Working time between two datetime columns, as a
-[Polars](https://pola.rs) expression. It runs the
+Working-time arithmetic on datetime columns, as
+[Polars](https://pola.rs) expressions. It runs the
 [workclock](https://github.com/Karthik-beta/workclock) engine inside the query,
 so it works in lazy and streaming queries without calling back into Python.
 
@@ -10,7 +10,7 @@ so it works in lazy and streaming queries without calling back into Python.
 ## Example
 
 ```python
-from datetime import datetime, time, timezone
+from datetime import datetime, time, timedelta, timezone
 
 import polars as pl
 from workclock import Schedule, WorkDay
@@ -25,13 +25,25 @@ tickets = pl.DataFrame(
     }
 )
 tickets.select(wc.between(office, "opened", "closed"))  # 2 hours
+tickets.select(wc.add(office, "opened", timedelta(hours=2)))  # Monday 10:00
+tickets.select(wc.is_working(office, "closed"))  # true
 ```
+
+- `between(schedule, start, end)` is the working time between two datetimes.
+- `add(schedule, start, duration)` is the datetime that much working time after
+  `start`, in the zone of `start`. A negative duration goes back.
+- `is_working(schedule, at)` is whether a datetime is working time.
 
 - Columns must be time-zone-aware. For a naive column, name its zone with
   `dt.replace_time_zone` first.
-- The result is a duration in the finer time unit of the two columns. Nothing
-  is rounded: a result that does not fit the unit is an error.
-- A null in either column gives a null.
+- `between` and `add` give the finer time unit of their two inputs. Nothing is
+  rounded: a result that does not fit the unit is an error. Polars reads a
+  `timedelta` in microseconds, so adding one to a millisecond column gives
+  microseconds.
+- A null in any input gives a null.
+- `add` fails the query if a row has no working time within 366 days, plus
+  seven for each holiday and special date. Polars may run it on rows that a
+  filter in the same query removes, so such a row can fail the query even then.
 - Combined schedules (`office & other`) are not supported yet.
 
 It needs Python 3.11 or later and Polars 1.44.1 or later.
@@ -60,6 +72,10 @@ uv pip install --no-deps dist/*.whl
 uv run --no-sync mypy
 uv run --no-sync pytest
 ```
+
+Two workflows run on demand: Wheels builds and tests a wheel for each platform,
+and Benchmark times `between` against `Schedule.between_many` on 200,000 rows
+(`benchmarks/between.py`).
 
 The design is in workclock's
 [ADR 0026](https://github.com/Karthik-beta/workclock/blob/main/docs/adr/0026-pandas-and-polars.md).
