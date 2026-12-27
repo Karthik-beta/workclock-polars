@@ -19,6 +19,7 @@ fn check_schedule(document: &str) -> PyResult<()> {
 }
 
 #[pymodule]
-fn _plugin(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_plugin")]
+fn plugin(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(check_schedule, module)?)
 }
