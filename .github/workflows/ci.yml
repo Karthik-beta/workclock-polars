@@ -7,7 +7,7 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    # Weekly, for new security notices.
+    # Weekly, for new security notices and new Polars releases.
     - cron: "23 5 * * 1"
   workflow_dispatch:
 
@@ -51,8 +51,8 @@ jobs:
       - run: uvx --from 'maturin>=1.15,<2' maturin build --release --locked --out dist
       - name: Report the wheel size
         run: ls -l dist/*.whl | tee -a "$GITHUB_STEP_SUMMARY"
-      # uv.lock holds the newest Polars; Dependabot updates it.
-      - name: Test with the newest Polars
+      # Dependabot keeps uv.lock on a recent Polars.
+      - name: Test with the locked Polars
         run: |
           uv sync --locked --no-install-project
           uv pip install --no-deps dist/*.whl
@@ -64,6 +64,15 @@ jobs:
         run: |
           uv pip install polars==1.44.1
           uv run --no-sync python -c 'import polars; assert polars.__version__ == "1.44.1"'
+          uv run --no-sync pytest
+      # Not from uv.lock, so a change in Polars' plugin interface shows up here
+      # before Dependabot proposes the release.
+      - name: Test with the latest Polars release
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        run: |
+          uv pip install --upgrade polars
+          uv run --no-sync python -c 'import polars; print(polars.__version__)'
+          uv run --no-sync mypy
           uv run --no-sync pytest
       - if: ${{ !cancelled() }}
         run: cargo clippy --locked --all-targets -- -D warnings -W clippy::pedantic
