@@ -1,0 +1,5 @@
+/.workclock/
+/.venv/
+/dist/
+/target/
+__pycache__/
