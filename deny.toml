@@ -3,6 +3,14 @@ all-features = true
 
 [advisories]
 yanked = "deny"
+unmaintained = "all"
+# Crates that Polars builds into the plugin. Remove a line when a Polars
+# release drops its crate.
+ignore = [
+    { id = "RUSTSEC-2025-0141", reason = "bincode is unmaintained; no known vulnerability" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained; no known vulnerability" },
+    { id = "RUSTSEC-2026-0555", reason = "chrono-tz is unmaintained; no known vulnerability" },
+]
 
 [licenses]
 # workclock's own list, and the licences in Polars' own dependencies.

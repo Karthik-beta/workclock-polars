@@ -40,7 +40,9 @@ It needs Python 3.11 or later and Polars 1.44.1 or later.
 
 The plugin contains Polars' own Rust code and the packages that needs. Security
 notices about them are checked in CI, and the ones that wait for a Polars
-update are listed with a reason in [deny.toml](deny.toml). This is why the
+update are listed with a reason in [deny.toml](deny.toml). Today those are three
+unmaintained crates. `Cargo.lock` also names `humantime` and `quick-xml`, which
+have open notices but are not compiled into the plugin. This is why the
 plugin has its own repository: none of that code is part of the `workclock`
 package.
 
