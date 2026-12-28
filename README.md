@@ -65,7 +65,7 @@ while. The tests replay the shared examples of the workclock repository from a
 checkout in `.workclock`:
 
 ```sh
-git clone --depth 1 --branch v0.5.0 https://github.com/Karthik-beta/workclock .workclock
+git clone --depth 1 --branch v0.6.0 https://github.com/Karthik-beta/workclock .workclock
 uvx --from 'maturin>=1.15,<2' maturin build --release --locked --out dist
 uv sync --locked --no-install-project
 uv pip install --no-deps dist/*.whl

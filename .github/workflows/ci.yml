@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Karthik-beta/workclock
-          ref: 6e628aada9b07eb52e6ed04334460351326bbe07 # v0.5.0
+          ref: 668877f1ae40302ccff4bbe110eb86f94015e27f # v0.6.0
           path: .workclock
           persist-credentials: false
       # Pinned, because `polars` declares no minimum Rust version.
