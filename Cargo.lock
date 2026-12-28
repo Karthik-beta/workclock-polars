@@ -3774,16 +3774,16 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 
 [[package]]
 name = "workclock"
-version = "0.5.0"
-source = "git+https://github.com/Karthik-beta/workclock?tag=v0.5.0#6e628aada9b07eb52e6ed04334460351326bbe07"
+version = "0.6.0"
+source = "git+https://github.com/Karthik-beta/workclock?tag=v0.6.0#668877f1ae40302ccff4bbe110eb86f94015e27f"
 dependencies = [
  "jiff",
 ]
 
 [[package]]
 name = "workclock-ffi"
-version = "0.5.0"
-source = "git+https://github.com/Karthik-beta/workclock?tag=v0.5.0#6e628aada9b07eb52e6ed04334460351326bbe07"
+version = "0.6.0"
+source = "git+https://github.com/Karthik-beta/workclock?tag=v0.6.0#668877f1ae40302ccff4bbe110eb86f94015e27f"
 dependencies = [
  "jiff",
  "serde",
