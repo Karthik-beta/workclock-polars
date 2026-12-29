@@ -83,6 +83,10 @@ Report problems in this repository, and security problems as
 [workclock's policy](https://github.com/Karthik-beta/workclock/blob/main/SECURITY.md)
 describes.
 
+## Author
+
+Made by [Karthik Parameshwara](https://github.com/Karthik-beta) ([karthik.nz](https://karthik.nz)). [Follow on GitHub](https://github.com/Karthik-beta) for more tools like this.
+
 ## Licence
 
 [MIT](LICENSE).
